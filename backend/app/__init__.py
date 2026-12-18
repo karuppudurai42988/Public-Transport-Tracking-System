@@ -10,6 +10,7 @@ from flask import Flask
 from flask_cors import CORS
 from app.routes.health import health_bp
 from app.routes.routes_api import routes_bp
+from app.routes.buses_api import buses_bp
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -39,5 +40,6 @@ def create_app(test_config: dict | None = None) -> Flask:
     # Register API route blueprints
     app.register_blueprint(health_bp)
     app.register_blueprint(routes_bp)
+    app.register_blueprint(buses_bp)
 
     return app

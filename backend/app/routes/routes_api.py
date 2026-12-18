@@ -180,3 +180,55 @@ def get_route_stops(route_id: int):
             "stops": stops,
         }
     ), 200
+
+
+@routes_bp.route("/<int:route_id>/buses", methods=["GET"])
+def get_route_buses(route_id: int):
+    """Return all buses assigned to a specific route ordered by bus ID."""
+    conn = get_connection()
+    try:
+        route_row = conn.execute(
+            "SELECT id, route_number, route_name FROM routes WHERE id = ?",
+            (route_id,),
+        ).fetchone()
+
+        if route_row is None:
+            return jsonify(
+                {
+                    "status": "error",
+                    "message": "Route not found",
+                }
+            ), 404
+
+        bus_rows = conn.execute(
+            """
+            SELECT
+                b.id,
+                b.bus_number,
+                b.route_id,
+                r.route_number,
+                r.route_name,
+                b.capacity,
+                b.avg_speed_kmh,
+                b.status,
+                b.created_at
+            FROM buses b
+            LEFT JOIN routes r ON b.route_id = r.id
+            WHERE b.route_id = ?
+            ORDER BY b.id ASC
+            """,
+            (route_id,),
+        ).fetchall()
+        buses = [dict(row) for row in bus_rows]
+    finally:
+        conn.close()
+
+    return jsonify(
+        {
+            "status": "success",
+            "route_id": route_row["id"],
+            "route_number": route_row["route_number"],
+            "count": len(buses),
+            "buses": buses,
+        }
+    ), 200
